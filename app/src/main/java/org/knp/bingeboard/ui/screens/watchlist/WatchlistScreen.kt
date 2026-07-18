@@ -16,13 +16,6 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Movie
-import androidx.compose.material.icons.filled.Star
-import androidx.compose.material.icons.filled.Tv
-import androidx.compose.material.icons.outlined.CheckCircle
-import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -40,10 +33,12 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil.compose.AsyncImage
 import org.knp.bingeboard.data.model.WatchlistDisplayItem
 import org.knp.bingeboard.ui.components.AppHeader
-import org.knp.bingeboard.ui.components.glassSurface
-import org.knp.bingeboard.ui.theme.DarkBackground
-import org.knp.bingeboard.ui.theme.LocalThemeIsDark
 import org.knp.bingeboard.ui.theme.StatusActive
+import org.knp.liquidglass.components.GlassCircularProgress
+import org.knp.liquidglass.components.GlassEmptyState
+import org.knp.liquidglass.components.glassSurface
+import org.knp.liquidglass.icons.GlassIcon
+import org.knp.liquidglass.icons.GlassIcons
 
 @Composable
 fun WatchlistScreen(
@@ -52,12 +47,11 @@ fun WatchlistScreen(
     onSearchClick: () -> Unit = {}
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
-    val isDark = LocalThemeIsDark.current
 
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(if (isDark) DarkBackground else MaterialTheme.colorScheme.background)
+            .background(MaterialTheme.colorScheme.background)
     ) {
         Column(
             modifier = Modifier
@@ -73,10 +67,7 @@ fun WatchlistScreen(
                         modifier = Modifier.fillMaxSize(),
                         contentAlignment = Alignment.Center
                     ) {
-                        CircularProgressIndicator(
-                            color = MaterialTheme.colorScheme.primary,
-                            strokeWidth = 2.dp
-                        )
+                        GlassCircularProgress()
                     }
                 }
                 uiState.items.isEmpty() -> {
@@ -84,27 +75,11 @@ fun WatchlistScreen(
                         modifier = Modifier.fillMaxSize(),
                         contentAlignment = Alignment.Center
                     ) {
-                        Column(
-                            horizontalAlignment = Alignment.CenterHorizontally,
-                            verticalArrangement = Arrangement.spacedBy(12.dp)
-                        ) {
-                            Icon(
-                                imageVector = Icons.Outlined.CheckCircle,
-                                contentDescription = null,
-                                modifier = Modifier.size(72.dp),
-                                tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.3f)
-                            )
-                            Text(
-                                text = "No completed shows yet",
-                                style = MaterialTheme.typography.titleMedium,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                            )
-                            Text(
-                                text = "Ended shows from your list will appear here",
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f)
-                            )
-                        }
+                        GlassEmptyState(
+                            title = "No completed shows yet",
+                            description = "Ended shows from your list will appear here",
+                            icon = GlassIcons.CheckCircle
+                        )
                     }
                 }
                 else -> {
@@ -139,10 +114,7 @@ private fun CompletedShowCard(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .glassSurface(
-                shape = RoundedCornerShape(12.dp),
-                elevation = 4.dp
-            )
+            .glassSurface()
             .clickable { onClick() }
             .padding(12.dp),
         horizontalArrangement = Arrangement.spacedBy(14.dp)
@@ -185,8 +157,8 @@ private fun CompletedShowCard(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(3.dp)
                 ) {
-                    Icon(
-                        imageVector = if (item.mediaType == "tv") Icons.Filled.Tv else Icons.Filled.Movie,
+                    GlassIcon(
+                        imageVector = if (item.mediaType == "tv") GlassIcons.Tv else GlassIcons.Movie,
                         contentDescription = null,
                         tint = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.size(12.dp)
@@ -204,8 +176,8 @@ private fun CompletedShowCard(
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(3.dp)
                     ) {
-                        Icon(
-                            imageVector = Icons.Filled.Star,
+                        GlassIcon(
+                            imageVector = GlassIcons.Star,
                             contentDescription = null,
                             tint = MaterialTheme.colorScheme.primary,
                             modifier = Modifier.size(13.dp)
@@ -233,8 +205,8 @@ private fun CompletedShowCard(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(4.dp)
             ) {
-                Icon(
-                    imageVector = Icons.Outlined.CheckCircle,
+                GlassIcon(
+                    imageVector = GlassIcons.CheckCircle,
                     contentDescription = null,
                     tint = StatusActive,
                     modifier = Modifier.size(13.dp)

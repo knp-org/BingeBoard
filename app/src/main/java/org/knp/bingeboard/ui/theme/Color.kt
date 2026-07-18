@@ -15,20 +15,8 @@ val DarkOnBackground = Color(0xFFFFFFFF)
 val DarkOnSurface = Color(0xFFFFFFFF)
 val DarkOnSurfaceVariant = Color(0xFFA0A0A0)
 
-// ── Light Mode Colors ───────────────────────────────────────────
-val LightBackground = Color(0xFFE2E8F0)
-val LightSurface = Color(0xFFFFFFFF)
-val LightSurfaceVariant = Color(0xFFEEEEEE)
-
-val LightOnBackground = Color(0xFF0A0A0A)
-val LightOnSurface = Color(0xFF141414)
-val LightOnSurfaceVariant = Color(0xFF808080)
-
 // ── Glass Colors ────────────────────────────────────────────────
-val GlassDarkBg = Color(0x0DFFFFFF)        // 5% white
 val GlassDarkBorder = Color(0x1AFFFFFF)    // 10% white
-val GlassLightBg = Color(0x99FFFFFF)       // 60% white
-val GlassLightBorder = Color(0x1A000000)   // 10% black
 
 // ── Accent: Pure White for Active/Emphasis ──────────────────────
 val AccentWhite = Color(0xFFFFFFFF)

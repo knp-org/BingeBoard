@@ -8,7 +8,6 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import org.knp.bingeboard.data.repository.LocaleOptionsProvider
-import org.knp.bingeboard.data.repository.ThemeMode
 import org.knp.bingeboard.data.repository.UserPreferencesRepository
 import javax.inject.Inject
 
@@ -17,13 +16,6 @@ class SettingsViewModel @Inject constructor(
     private val preferencesRepository: UserPreferencesRepository,
     val localeOptionsProvider: LocaleOptionsProvider
 ) : ViewModel() {
-
-    val themeMode: StateFlow<ThemeMode> = preferencesRepository.themeMode
-        .stateIn(
-            scope = viewModelScope,
-            started = SharingStarted.WhileSubscribed(5000),
-            initialValue = ThemeMode.SYSTEM_DEFAULT
-        )
 
     val region: StateFlow<String> = preferencesRepository.region
         .stateIn(
@@ -59,12 +51,6 @@ class SettingsViewModel @Inject constructor(
             started = SharingStarted.WhileSubscribed(5000),
             initialValue = false
         )
-
-    fun updateThemeMode(mode: ThemeMode) {
-        viewModelScope.launch {
-            preferencesRepository.updateThemeMode(mode)
-        }
-    }
 
     fun updateRegion(region: String) {
         viewModelScope.launch {

@@ -10,13 +10,10 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
-import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.core.content.ContextCompat
 import androidx.core.view.WindowCompat
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dagger.hilt.android.AndroidEntryPoint
-import org.knp.bingeboard.data.repository.ThemeMode
 import org.knp.bingeboard.data.repository.UserPreferencesRepository
 import org.knp.bingeboard.navigation.BingeBoardNavGraph
 import org.knp.bingeboard.notifications.NotificationChannels
@@ -42,9 +39,7 @@ class MainActivity : ComponentActivity() {
         ensureNotificationPermission()
 
         setContent {
-            val themeMode by preferencesRepository.themeMode.collectAsStateWithLifecycle(initialValue = ThemeMode.SYSTEM_DEFAULT)
-
-            BingeBoardTheme(themeMode = themeMode) {
+            BingeBoardTheme {
                 Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
                     BingeBoardNavGraph()
                 }

@@ -54,6 +54,9 @@ android {
 }
 
 dependencies {
+    // Liquid Glass UI design system
+    implementation(project(":liquid-glass-ui"))
+
     // Compose BOM
     val composeBom = platform(libs.compose.bom)
     implementation(composeBom)

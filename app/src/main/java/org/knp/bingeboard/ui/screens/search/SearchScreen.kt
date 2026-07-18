@@ -16,22 +16,10 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.Movie
-import androidx.compose.material.icons.filled.Star
-import androidx.compose.material.icons.filled.Tv
-import androidx.compose.material.icons.outlined.Search
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextField
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -49,10 +37,13 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil.compose.AsyncImage
-import org.knp.bingeboard.ui.components.glassPill
-import org.knp.bingeboard.ui.components.glassSurface
-import org.knp.bingeboard.ui.theme.DarkBackground
-import org.knp.bingeboard.ui.theme.LocalThemeIsDark
+import org.knp.liquidglass.components.GlassCircularProgress
+import org.knp.liquidglass.components.GlassEmptyState
+import org.knp.liquidglass.components.GlassIconButton
+import org.knp.liquidglass.components.GlassSearchField
+import org.knp.liquidglass.components.glassSurface
+import org.knp.liquidglass.icons.GlassIcon
+import org.knp.liquidglass.icons.GlassIcons
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -62,7 +53,6 @@ fun SearchScreen(
     viewModel: SearchViewModel = hiltViewModel()
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
-    val isDark = LocalThemeIsDark.current
     val focusRequester = remember { FocusRequester() }
 
     // Auto-focus the search field on open
@@ -73,7 +63,7 @@ fun SearchScreen(
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(if (isDark) DarkBackground else MaterialTheme.colorScheme.background)
+            .background(MaterialTheme.colorScheme.background)
             .statusBarsPadding()
     ) {
         // ── Search bar ──────────────────────────────────────────
@@ -83,53 +73,22 @@ fun SearchScreen(
                 .padding(horizontal = 16.dp, vertical = 8.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            IconButton(
-                onClick = onBackClick,
-                modifier = Modifier
-                    .size(44.dp)
-                    .glassPill(shape = CircleShape, elevation = 4.dp)
-            ) {
-                Icon(
-                    imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                    contentDescription = "Back",
-                    tint = MaterialTheme.colorScheme.onSurface
+            GlassIconButton(onClick = onBackClick) {
+                GlassIcon(
+                    imageVector = GlassIcons.ArrowBack,
+                    contentDescription = "Back"
                 )
             }
 
             Spacer(modifier = Modifier.width(8.dp))
 
-            // Liquid Glass text field: translucent glass surface, borderless, white cursor
-            TextField(
+            GlassSearchField(
                 value = uiState.query,
                 onValueChange = { viewModel.onQueryChange(it) },
+                placeholder = "Search TV shows...",
                 modifier = Modifier
                     .weight(1f)
                     .focusRequester(focusRequester)
-                    .glassSurface(
-                        shape = RoundedCornerShape(24.dp),
-                        elevation = 4.dp
-                    ),
-                placeholder = {
-                    Text(
-                        "Search TV shows...",
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                },
-                leadingIcon = {
-                    Icon(
-                        imageVector = Icons.Outlined.Search,
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                },
-                colors = OutlinedTextFieldDefaults.colors(
-                    focusedContainerColor = Color.Transparent,
-                    unfocusedContainerColor = Color.Transparent,
-                    focusedBorderColor = Color.Transparent,
-                    unfocusedBorderColor = Color.Transparent,
-                    cursorColor = MaterialTheme.colorScheme.primary
-                ),
-                singleLine = true
             )
         }
 
@@ -142,10 +101,7 @@ fun SearchScreen(
                         .padding(32.dp),
                     contentAlignment = Alignment.Center
                 ) {
-                    CircularProgressIndicator(
-                        color = MaterialTheme.colorScheme.primary,
-                        strokeWidth = 2.dp
-                    )
+                    GlassCircularProgress()
                 }
             }
             uiState.hasSearched && uiState.results.isEmpty() -> {
@@ -155,19 +111,10 @@ fun SearchScreen(
                         .padding(32.dp),
                     contentAlignment = Alignment.Center
                 ) {
-                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                        Text(
-                            text = "No results found",
-                            style = MaterialTheme.typography.titleMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                        Spacer(modifier = Modifier.height(4.dp))
-                        Text(
-                            text = "Try a different search term",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f)
-                        )
-                    }
+                    GlassEmptyState(
+                        title = "No results found",
+                        description = "Try a different search term"
+                    )
                 }
             }
             uiState.results.isNotEmpty() -> {
@@ -197,20 +144,10 @@ fun SearchScreen(
                         .padding(48.dp),
                     contentAlignment = Alignment.Center
                 ) {
-                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                        Icon(
-                            imageVector = Icons.Outlined.Search,
-                            contentDescription = null,
-                            modifier = Modifier.size(64.dp),
-                            tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.3f)
-                        )
-                        Spacer(modifier = Modifier.height(16.dp))
-                        Text(
-                            text = "Search for TV shows",
-                            style = MaterialTheme.typography.bodyLarge,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f)
-                        )
-                    }
+                    GlassEmptyState(
+                        title = "Search for TV shows",
+                        icon = GlassIcons.Search
+                    )
                 }
             }
         }
@@ -225,10 +162,7 @@ private fun SearchResultCard(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .glassSurface(
-                shape = RoundedCornerShape(12.dp),
-                elevation = 4.dp
-            )
+            .glassSurface()
             .clickable { onClick() }
             .padding(12.dp),
         horizontalArrangement = Arrangement.spacedBy(12.dp),
@@ -276,8 +210,8 @@ private fun SearchResultCard(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(3.dp)
                 ) {
-                    Icon(
-                        imageVector = if (item.mediaType == "tv") Icons.Filled.Tv else Icons.Filled.Movie,
+                    GlassIcon(
+                        imageVector = if (item.mediaType == "tv") GlassIcons.Tv else GlassIcons.Movie,
                         contentDescription = null,
                         tint = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.size(12.dp)
@@ -306,8 +240,8 @@ private fun SearchResultCard(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(3.dp)
                 ) {
-                    Icon(
-                        imageVector = Icons.Filled.Star,
+                    GlassIcon(
+                        imageVector = GlassIcons.Star,
                         contentDescription = null,
                         tint = MaterialTheme.colorScheme.primary,
                         modifier = Modifier.size(13.dp)

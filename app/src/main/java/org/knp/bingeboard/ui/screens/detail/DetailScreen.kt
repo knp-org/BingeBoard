@@ -24,17 +24,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.BookmarkAdd
-import androidx.compose.material.icons.filled.BookmarkAdded
-import androidx.compose.material.icons.filled.CalendarMonth
-import androidx.compose.material.icons.filled.Star
-import androidx.compose.material.icons.filled.Tv
-import androidx.compose.material.icons.outlined.Schedule
-import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -56,12 +45,17 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil.compose.AsyncImage
 import org.knp.bingeboard.data.model.CastMember
 import org.knp.bingeboard.data.model.ShowDetails
-import org.knp.bingeboard.ui.components.glassPill
-import org.knp.bingeboard.ui.components.glassSurface
-import org.knp.bingeboard.ui.theme.DarkBackground
-import org.knp.bingeboard.ui.theme.LocalThemeIsDark
 import org.knp.bingeboard.ui.theme.StatusActive
 import androidx.compose.ui.platform.LocalUriHandler
+import org.knp.liquidglass.components.GlassCard
+import org.knp.liquidglass.components.GlassChip
+import org.knp.liquidglass.components.GlassCircularProgress
+import org.knp.liquidglass.components.GlassEmptyState
+import org.knp.liquidglass.components.GlassIconButton
+import org.knp.liquidglass.components.glassSurface
+import org.knp.liquidglass.icons.GlassIcon
+import org.knp.liquidglass.icons.GlassIcons
+import org.knp.liquidglass.theme.LiquidGlassColors
 
 @Composable
 fun DetailScreen(
@@ -70,40 +64,22 @@ fun DetailScreen(
     viewModel: DetailViewModel = hiltViewModel()
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
-    val isDark = LocalThemeIsDark.current
 
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(if (isDark) DarkBackground else MaterialTheme.colorScheme.background)
+            .background(MaterialTheme.colorScheme.background)
     ) {
         when {
             uiState.isLoading -> {
-                CircularProgressIndicator(
-                    modifier = Modifier.align(Alignment.Center),
-                    color = MaterialTheme.colorScheme.primary,
-                    strokeWidth = 2.dp
-                )
+                GlassCircularProgress(modifier = Modifier.align(Alignment.Center))
             }
             uiState.error != null -> {
-                Column(
-                    modifier = Modifier
-                        .align(Alignment.Center)
-                        .padding(32.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally
-                ) {
-                    Text(
-                        text = "Failed to load details",
-                        style = MaterialTheme.typography.titleMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                    Spacer(modifier = Modifier.height(8.dp))
-                    Text(
-                        text = uiState.error ?: "",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f)
-                    )
-                }
+                GlassEmptyState(
+                    title = "Failed to load details",
+                    description = uiState.error,
+                    modifier = Modifier.align(Alignment.Center)
+                )
             }
             uiState.show != null -> {
                 ShowDetailContent(
@@ -174,29 +150,23 @@ private fun ShowDetailContent(
                     .padding(horizontal = 16.dp, vertical = 8.dp),
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
-                IconButton(
+                GlassIconButton(
                     onClick = onBackClick,
-                    modifier = Modifier
-                        .size(44.dp)
-                        .glassPill(shape = CircleShape, elevation = 8.dp)
+                    containerColor = LiquidGlassColors.GlassElevated
                 ) {
-                    Icon(
-                        imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                        contentDescription = "Back",
-                        tint = Color.White
+                    GlassIcon(
+                        imageVector = GlassIcons.ArrowBack,
+                        contentDescription = "Back"
                     )
                 }
-                IconButton(
+                GlassIconButton(
                     onClick = onToggleWatchlist,
-                    modifier = Modifier
-                        .size(44.dp)
-                        .glassPill(shape = CircleShape, elevation = 8.dp)
+                    containerColor = LiquidGlassColors.GlassElevated
                 ) {
-                    Icon(
-                        imageVector = if (isInWatchlist) Icons.Filled.BookmarkAdded
-                        else Icons.Filled.BookmarkAdd,
-                        contentDescription = if (isInWatchlist) "Remove from watchlist" else "Add to watchlist",
-                        tint = Color.White
+                    GlassIcon(
+                        imageVector = if (isInWatchlist) GlassIcons.BookmarkAdded
+                        else GlassIcons.BookmarkAdd,
+                        contentDescription = if (isInWatchlist) "Remove from watchlist" else "Add to watchlist"
                     )
                 }
             }
@@ -223,8 +193,8 @@ private fun ShowDetailContent(
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.spacedBy(4.dp)
                         ) {
-                            Icon(
-                                imageVector = Icons.Filled.Star,
+                            GlassIcon(
+                                imageVector = GlassIcons.Star,
                                 contentDescription = null,
                                 tint = Color.White,
                                 modifier = Modifier.size(16.dp)
@@ -268,17 +238,7 @@ private fun ShowDetailContent(
                     verticalArrangement = Arrangement.spacedBy(6.dp)
                 ) {
                     show.genres.forEach { genre ->
-                        Text(
-                            text = genre,
-                            modifier = Modifier
-                                .glassSurface(
-                                    shape = RoundedCornerShape(20.dp),
-                                    elevation = 2.dp
-                                )
-                                .padding(horizontal = 14.dp, vertical = 6.dp),
-                            style = MaterialTheme.typography.labelMedium,
-                            color = MaterialTheme.colorScheme.onSurface
-                        )
+                        GlassChip(label = genre)
                     }
                 }
             }
@@ -288,10 +248,10 @@ private fun ShowDetailContent(
                 horizontalArrangement = Arrangement.spacedBy(12.dp)
             ) {
                 show.network?.let { network ->
-                    InfoChip(icon = Icons.Filled.Tv, text = network)
+                    InfoChip(icon = GlassIcons.Tv, text = network)
                 }
                 show.runtime?.let { runtime ->
-                    InfoChip(icon = Icons.Outlined.Schedule, text = "${runtime}m")
+                    InfoChip(icon = GlassIcons.Schedule, text = "${runtime}m")
                 }
             }
 
@@ -302,8 +262,8 @@ private fun ShowDetailContent(
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
-                        Icon(
-                            imageVector = Icons.Outlined.Schedule,
+                        GlassIcon(
+                            imageVector = GlassIcons.Schedule,
                             contentDescription = null,
                             tint = MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.size(18.dp)
@@ -362,8 +322,8 @@ private fun ShowDetailContent(
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.spacedBy(6.dp)
                         ) {
-                            Icon(
-                                imageVector = Icons.Filled.CalendarMonth,
+                            GlassIcon(
+                                imageVector = GlassIcons.Calendar,
                                 contentDescription = null,
                                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
                                 modifier = Modifier.size(14.dp)
@@ -441,25 +401,16 @@ private fun ShowDetailContent(
 
 @Composable
 private fun InfoChip(icon: ImageVector, text: String) {
-    Row(
-        modifier = Modifier
-            .glassSurface(shape = RoundedCornerShape(20.dp), elevation = 2.dp)
-            .padding(horizontal = 10.dp, vertical = 6.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(4.dp)
-    ) {
-        Icon(
-            imageVector = icon,
-            contentDescription = null,
-            tint = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.size(14.dp)
-        )
-        Text(
-            text = text,
-            style = MaterialTheme.typography.labelSmall,
-            color = MaterialTheme.colorScheme.onSurface
-        )
-    }
+    GlassChip(
+        label = text,
+        leadingIcon = {
+            GlassIcon(
+                imageVector = icon,
+                contentDescription = null,
+                size = 14.dp
+            )
+        }
+    )
 }
 
 @Composable
@@ -492,7 +443,7 @@ private fun CastCard(member: CastMember, onClick: () -> Unit) {
     Column(
         modifier = Modifier
             .width(80.dp)
-            .glassSurface(elevation = 2.dp)
+            .glassSurface()
             .clickable(onClick = onClick)
             .padding(8.dp),
         horizontalAlignment = Alignment.CenterHorizontally
@@ -540,19 +491,15 @@ private fun SectionCard(
     title: String,
     content: @Composable () -> Unit
 ) {
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .glassSurface(elevation = 4.dp)
-            .padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp)
-    ) {
-        Text(
-            text = title,
-            style = MaterialTheme.typography.titleMedium,
-            fontWeight = FontWeight.Bold,
-            color = MaterialTheme.colorScheme.onSurface
-        )
-        content()
+    GlassCard(modifier = Modifier.fillMaxWidth()) {
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text(
+                text = title,
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.Bold,
+                color = MaterialTheme.colorScheme.onSurface
+            )
+            content()
+        }
     }
 }

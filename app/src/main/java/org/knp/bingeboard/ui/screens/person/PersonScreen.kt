@@ -21,14 +21,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.CalendarMonth
-import androidx.compose.material.icons.filled.LocationOn
-import androidx.compose.material.icons.filled.Person
-import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -49,10 +41,14 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil.compose.AsyncImage
 import org.knp.bingeboard.data.model.PersonCredit
 import org.knp.bingeboard.data.model.PersonDetails
-import org.knp.bingeboard.ui.components.glassPill
-import org.knp.bingeboard.ui.components.glassSurface
-import org.knp.bingeboard.ui.theme.DarkBackground
-import org.knp.bingeboard.ui.theme.LocalThemeIsDark
+import org.knp.liquidglass.components.GlassCard
+import org.knp.liquidglass.components.GlassCircularProgress
+import org.knp.liquidglass.components.GlassEmptyState
+import org.knp.liquidglass.components.GlassIconButton
+import org.knp.liquidglass.components.glassSurface
+import org.knp.liquidglass.icons.GlassIcon
+import org.knp.liquidglass.icons.GlassIcons
+import org.knp.liquidglass.theme.LiquidGlassColors
 
 @Composable
 fun PersonScreen(
@@ -61,40 +57,22 @@ fun PersonScreen(
     viewModel: PersonViewModel = hiltViewModel()
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
-    val isDark = LocalThemeIsDark.current
 
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(if (isDark) DarkBackground else MaterialTheme.colorScheme.background)
+            .background(MaterialTheme.colorScheme.background)
     ) {
         when {
             uiState.isLoading -> {
-                CircularProgressIndicator(
-                    modifier = Modifier.align(Alignment.Center),
-                    color = MaterialTheme.colorScheme.primary,
-                    strokeWidth = 2.dp
-                )
+                GlassCircularProgress(modifier = Modifier.align(Alignment.Center))
             }
             uiState.error != null -> {
-                Column(
-                    modifier = Modifier
-                        .align(Alignment.Center)
-                        .padding(32.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally
-                ) {
-                    Text(
-                        text = "Failed to load details",
-                        style = MaterialTheme.typography.titleMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                    Spacer(modifier = Modifier.height(8.dp))
-                    Text(
-                        text = uiState.error ?: "",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f)
-                    )
-                }
+                GlassEmptyState(
+                    title = "Failed to load details",
+                    description = uiState.error,
+                    modifier = Modifier.align(Alignment.Center)
+                )
             }
             uiState.person != null -> {
                 PersonContent(
@@ -148,18 +126,16 @@ private fun PersonContent(
             )
 
             // Back button — glass pill
-            IconButton(
+            GlassIconButton(
                 onClick = onBackClick,
+                containerColor = LiquidGlassColors.GlassElevated,
                 modifier = Modifier
                     .statusBarsPadding()
                     .padding(horizontal = 16.dp, vertical = 8.dp)
-                    .size(44.dp)
-                    .glassPill(shape = CircleShape, elevation = 8.dp)
             ) {
-                Icon(
-                    imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                    contentDescription = "Back",
-                    tint = Color.White
+                GlassIcon(
+                    imageVector = GlassIcons.ArrowBack,
+                    contentDescription = "Back"
                 )
             }
 
@@ -183,32 +159,28 @@ private fun PersonContent(
             // Personal info
             val hasInfo = person.birthday != null || person.gender != null || person.birthPlace != null
             if (hasInfo) {
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .glassSurface(elevation = 4.dp)
-                        .padding(16.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    Text(
-                        text = "Personal Info",
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.onSurface
-                    )
-                    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                        person.birthday?.let { date ->
-                            val label = if (person.deathday != null) "Born: $date" else "Birthday: $date"
-                            InfoRow(Icons.Filled.CalendarMonth, label)
-                        }
-                        person.deathday?.let { date ->
-                            InfoRow(Icons.Filled.CalendarMonth, "Died: $date")
-                        }
-                        person.gender?.let { gender ->
-                            InfoRow(Icons.Filled.Person, gender)
-                        }
-                        person.birthPlace?.let { place ->
-                            InfoRow(Icons.Filled.LocationOn, place)
+                GlassCard(modifier = Modifier.fillMaxWidth()) {
+                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Text(
+                            text = "Personal Info",
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.Bold,
+                            color = MaterialTheme.colorScheme.onSurface
+                        )
+                        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                            person.birthday?.let { date ->
+                                val label = if (person.deathday != null) "Born: $date" else "Birthday: $date"
+                                InfoRow(GlassIcons.Calendar, label)
+                            }
+                            person.deathday?.let { date ->
+                                InfoRow(GlassIcons.Calendar, "Died: $date")
+                            }
+                            person.gender?.let { gender ->
+                                InfoRow(GlassIcons.Person, gender)
+                            }
+                            person.birthPlace?.let { place ->
+                                InfoRow(GlassIcons.LocationPin, place)
+                            }
                         }
                     }
                 }
@@ -250,7 +222,7 @@ private fun InfoRow(icon: androidx.compose.ui.graphics.vector.ImageVector, text:
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(6.dp)
     ) {
-        Icon(
+        GlassIcon(
             imageVector = icon,
             contentDescription = null,
             tint = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -269,7 +241,7 @@ private fun CreditCard(credit: PersonCredit, onClick: () -> Unit) {
     Column(
         modifier = Modifier
             .width(110.dp)
-            .glassSurface(elevation = 2.dp)
+            .glassSurface()
             .clickable(onClick = onClick)
             .padding(8.dp),
         horizontalAlignment = Alignment.CenterHorizontally
