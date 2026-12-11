@@ -22,6 +22,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import org.knp.bingeboard.ui.components.bottomDockContentPadding
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
@@ -87,7 +88,7 @@ fun WatchlistScreen(
                         modifier = Modifier.fillMaxSize(),
                         verticalArrangement = Arrangement.spacedBy(12.dp),
                         contentPadding = androidx.compose.foundation.layout.PaddingValues(
-                            start = 24.dp, end = 24.dp, top = 4.dp, bottom = 100.dp
+                            start = 24.dp, end = 24.dp, top = 4.dp, bottom = bottomDockContentPadding()
                         )
                     ) {
                         items(

@@ -17,6 +17,10 @@ class TvdbSessionManager @Inject constructor(
     private val tvdbApiServiceProvider: Provider<TvdbApiService> 
 ) {
     private var currentToken: String? = null
+    // The API key the current token was issued for. A token is only reused
+    // while the saved key still matches, so changing or clearing the key in
+    // Settings ends the old session immediately.
+    private var tokenApiKey: String? = null
     private val mutex = Mutex()
 
     /**
@@ -24,28 +28,41 @@ class TvdbSessionManager @Inject constructor(
      */
     suspend fun getValidToken(): String? {
         return mutex.withLock {
-            if (currentToken != null) {
-                // TODO: Store token expiry and check it here. For now, we clear it on 401.
-                return@withLock currentToken
+            val apiKey = userPreferencesRepository.tvdbApiKey.first()
+            if (apiKey.isBlank()) {
+                currentToken = null
+                tokenApiKey = null
+                return@withLock null
             }
-            fetchNewToken()
+            val token = currentToken
+            if (token != null && tokenApiKey == apiKey) {
+                return@withLock token
+            }
+            fetchNewToken(apiKey)
         }
     }
 
-    suspend fun clearToken() {
+    /**
+     * Drops [rejectedToken] if it is still the current one, so concurrent
+     * requests that all got a 401 trigger only one fresh login.
+     */
+    suspend fun invalidate(rejectedToken: String) {
         mutex.withLock {
-            currentToken = null
+            if (currentToken == rejectedToken) {
+                currentToken = null
+                tokenApiKey = null
+            }
         }
     }
 
-    private suspend fun fetchNewToken(): String? {
-        val apiKey = userPreferencesRepository.tvdbApiKey.first()
-        if (apiKey.isBlank()) return null
-
+    private suspend fun fetchNewToken(apiKey: String): String? {
+        currentToken = null
+        tokenApiKey = null
         return try {
             val response = tvdbApiServiceProvider.get().login(TvdbLoginRequest(apikey = apiKey))
             response.data?.token?.also { token ->
                 currentToken = token
+                tokenApiKey = apiKey
             }
         } catch (e: Exception) {
             null

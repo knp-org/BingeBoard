@@ -3,6 +3,7 @@ package org.knp.bingeboard.data.api
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import okhttp3.Interceptor
+import okhttp3.Request
 import okhttp3.Response
 import org.knp.bingeboard.data.repository.TvdbSessionManager
 import org.knp.bingeboard.data.repository.UserPreferencesRepository
@@ -25,29 +26,31 @@ class TvdbAuthInterceptor @Inject constructor(
         val token = runBlocking { sessionManager.getValidToken() }
         val language = runBlocking { userPreferencesRepository.language.first() }
 
-        return if (token != null) {
-            val authorizedRequest = originalRequest.newBuilder()
-                .header("Authorization", "Bearer $token")
-                .header("Accept", "application/json")
-                .header("Accept-Language", language)
-                .build()
-            val response = chain.proceed(authorizedRequest)
-
-            // If 401 Unauthorized, token might be expired
-            if (response.code == 401) {
-                runBlocking { sessionManager.clearToken() }
-                response
-            } else {
-                response
-            }
-        } else {
-            // No token available, just proceed (it will likely fail with 401)
-            chain.proceed(
+        if (token == null) {
+            // No API key / login failed: proceed unauthenticated (TVDB will answer 401).
+            return chain.proceed(
                 originalRequest.newBuilder()
                     .header("Accept", "application/json")
                     .header("Accept-Language", language)
                     .build()
             )
         }
+
+        val response = chain.proceed(originalRequest.withAuth(token, language))
+        if (response.code != 401) return response
+
+        // Token expired or revoked: log in again and retry once.
+        response.close()
+        runBlocking { sessionManager.invalidate(token) }
+        val freshToken = runBlocking { sessionManager.getValidToken() }
+            ?: return chain.proceed(originalRequest.withAuth(token, language))
+        return chain.proceed(originalRequest.withAuth(freshToken, language))
     }
+
+    private fun Request.withAuth(token: String, language: String): Request =
+        newBuilder()
+            .header("Authorization", "Bearer $token")
+            .header("Accept", "application/json")
+            .header("Accept-Language", language)
+            .build()
 }

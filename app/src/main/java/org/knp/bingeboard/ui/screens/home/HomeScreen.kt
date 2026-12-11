@@ -31,6 +31,7 @@ import androidx.compose.runtime.setValue
 import kotlinx.coroutines.delay
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import org.knp.bingeboard.ui.components.bottomDockContentPadding
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
@@ -101,9 +102,15 @@ fun HomeScreen(
                         modifier = Modifier.fillMaxSize(),
                         contentAlignment = Alignment.Center
                     ) {
+                        val allCompleted = uiState.completedCount > 0
                         GlassEmptyState(
-                            title = "Your watchlist is empty",
-                            description = "Search for shows and tap \"Add to List\"",
+                            title = if (allCompleted) "You're all caught up" else "Your watchlist is empty",
+                            description = if (allCompleted) {
+                                val n = uiState.completedCount
+                                "All $n saved ${if (n == 1) "show has" else "shows have"} ended. Find them in Watchlist, or search for something new."
+                            } else {
+                                "Search for shows and tap \"Add to List\""
+                            },
                             icon = GlassIcons.BookmarkAdd,
                             actionText = "Search shows",
                             onAction = onSearchClick
@@ -120,7 +127,7 @@ fun HomeScreen(
                             modifier = Modifier.fillMaxSize(),
                             verticalArrangement = Arrangement.spacedBy(12.dp),
                             contentPadding = androidx.compose.foundation.layout.PaddingValues(
-                                start = 24.dp, end = 24.dp, top = 4.dp, bottom = 100.dp
+                                start = 24.dp, end = 24.dp, top = 4.dp, bottom = bottomDockContentPadding()
                             )
                         ) {
                             items(

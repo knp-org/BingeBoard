@@ -1,6 +1,10 @@
 package org.knp.bingeboard.ui.components
 
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.ui.unit.Dp
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
@@ -12,6 +16,19 @@ import androidx.compose.ui.unit.dp
 import org.knp.liquidglass.components.GlassDock
 import org.knp.liquidglass.components.GlassDockItem
 import org.knp.liquidglass.icons.GlassIcons
+
+/**
+ * Height the floating dock occupies above the system navigation bar
+ * (dock + its outer padding + breathing room). Scrollable screens shown with
+ * the dock must pad their bottom by this plus the navigation bar inset, or the
+ * last item stays hidden behind the dock.
+ */
+val BottomDockClearance: Dp = 100.dp
+
+/** Bottom content padding for lists shown above the floating dock. */
+@Composable
+fun bottomDockContentPadding(): Dp =
+    BottomDockClearance + WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
 
 data class BottomNavItem(
     val label: String,

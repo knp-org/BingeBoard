@@ -17,6 +17,8 @@ import javax.inject.Inject
 
 data class HomeUiState(
     val watchlistItems: List<WatchlistDisplayItem> = emptyList(),
+    // Shows that are saved but finished (listed on the Watchlist tab, not Home).
+    val completedCount: Int = 0,
     val isLoading: Boolean = true,
     val isRefreshing: Boolean = false,
     val error: String? = null
@@ -42,6 +44,9 @@ class HomeViewModel @Inject constructor(
                 val sorted = filtered.sortedWith(compareBy(nullsLast()) { it.sortDate })
                 _uiState.value = _uiState.value.copy(
                     watchlistItems = sorted,
+                    completedCount = entries.count {
+                        (it.source == "tvmaze" || it.source == "tvdb") && it.isCompleted
+                    },
                     isLoading = false
                 )
 

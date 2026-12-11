@@ -1,6 +1,20 @@
 package org.knp.bingeboard.ui.screens.settings
 
 import androidx.compose.foundation.background
+import android.app.AlarmManager
+import android.content.Intent
+import android.net.Uri
+import android.provider.Settings
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.text.input.VisualTransformation
+import androidx.lifecycle.compose.LifecycleResumeEffect
+import org.knp.bingeboard.ui.components.BottomDockClearance
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -141,27 +155,91 @@ fun SettingsScreen(
                         )
 
                         if (useTvdb) {
+                            // Masked like a password: keeps the key off screenshots /
+                            // screen shares and out of the keyboard's learned words.
+                            var keyVisible by rememberSaveable { mutableStateOf(false) }
                             GlassTextField(
                                 value = tvdbApiKey,
                                 onValueChange = { viewModel.updateTvdbApiKey(it) },
                                 label = "TVDB API Key v4",
                                 placeholder = "Enter your TVDB API Key",
                                 modifier = Modifier.fillMaxWidth(),
+                                visualTransformation = if (keyVisible) {
+                                    VisualTransformation.None
+                                } else {
+                                    PasswordVisualTransformation()
+                                },
+                                keyboardOptions = KeyboardOptions(
+                                    keyboardType = KeyboardType.Password,
+                                    autoCorrectEnabled = false
+                                ),
                                 leadingIcon = {
                                     GlassIcon(
                                         imageVector = GlassIcons.Key,
                                         contentDescription = null
                                     )
+                                },
+                                trailingIcon = {
+                                    TextButton(onClick = { keyVisible = !keyVisible }) {
+                                        Text(if (keyVisible) "Hide" else "Show")
+                                    }
                                 }
                             )
                         }
                     }
                 }
 
-                // Bottom spacing for nav bar
-                Spacer(modifier = Modifier.height(80.dp))
+                // ── Notifications ─────────────────────────────────────
+                ExactAlarmPermissionCard()
+
+                // Bottom spacing: floating nav dock + system navigation bar
+                Spacer(
+                    modifier = Modifier
+                        .navigationBarsPadding()
+                        .height(BottomDockClearance)
+                )
             }
         }
+    }
+}
+
+// ── Exact alarm permission ──────────────────────────────────────
+
+/**
+ * Air-time alerts use exact alarms. Since Android 14 the "Alarms & reminders"
+ * access is off by default for apps like this one, and without it alerts are
+ * delivered late (inexact). Shown only while that access is missing.
+ */
+@Composable
+private fun ExactAlarmPermissionCard() {
+    val context = LocalContext.current
+    val alarmManager = remember { context.getSystemService(AlarmManager::class.java) }
+    var canScheduleExact by remember { mutableStateOf(alarmManager.canScheduleExactAlarms()) }
+    LifecycleResumeEffect(Unit) {
+        canScheduleExact = alarmManager.canScheduleExactAlarms()
+        onPauseOrDispose { }
+    }
+    if (canScheduleExact) return
+
+    GlassCard(modifier = Modifier.fillMaxWidth()) {
+        GlassListItem(
+            headline = "Exact air-time alerts",
+            supportingText = "Allow \"Alarms & reminders\" so episode alerts arrive on time instead of minutes late.",
+            leadingContent = {
+                GlassIcon(imageVector = GlassIcons.Notifications, contentDescription = null)
+            },
+            trailingContent = {
+                GlassIcon(imageVector = GlassIcons.ChevronRight, contentDescription = null)
+            },
+            onClick = {
+                context.startActivity(
+                    Intent(
+                        Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM,
+                        Uri.fromParts("package", context.packageName, null)
+                    )
+                )
+            }
+        )
     }
 }
 

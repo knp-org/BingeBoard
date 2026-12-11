@@ -10,6 +10,7 @@ import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
 import okhttp3.OkHttpClient
 import okhttp3.logging.HttpLoggingInterceptor
+import org.knp.bingeboard.BuildConfig
 import org.knp.bingeboard.data.api.TvMazeApiService
 import org.knp.bingeboard.data.api.TvdbApiService
 import org.knp.bingeboard.data.api.TvdbAuthInterceptor
@@ -25,6 +26,19 @@ import javax.inject.Singleton
 @Module
 @InstallIn(SingletonComponent::class)
 object AppModule {
+
+    /**
+     * HTTP logging for debug builds only. Never log bodies: the TVDB login
+     * body carries the API key and responses carry the session JWT. The
+     * Authorization header is redacted for the same reason.
+     */
+    private fun debugLoggingInterceptor(): HttpLoggingInterceptor? {
+        if (!BuildConfig.DEBUG) return null
+        return HttpLoggingInterceptor().apply {
+            level = HttpLoggingInterceptor.Level.BASIC
+            redactHeader("Authorization")
+        }
+    }
 
     @Provides
     @Singleton
@@ -48,11 +62,8 @@ object AppModule {
     @Singleton
     @Named("tvmaze")
     fun provideTvMazeOkHttpClient(): OkHttpClient {
-        val loggingInterceptor = HttpLoggingInterceptor().apply {
-            level = HttpLoggingInterceptor.Level.BODY
-        }
         return OkHttpClient.Builder()
-            .addInterceptor(loggingInterceptor)
+            .apply { debugLoggingInterceptor()?.let(::addInterceptor) }
             .connectTimeout(15, TimeUnit.SECONDS)
             .readTimeout(15, TimeUnit.SECONDS)
             .build()
@@ -86,12 +97,9 @@ object AppModule {
     fun provideTvdbOkHttpClient(
         authInterceptor: TvdbAuthInterceptor
     ): OkHttpClient {
-        val loggingInterceptor = HttpLoggingInterceptor().apply {
-            level = HttpLoggingInterceptor.Level.BODY
-        }
         return OkHttpClient.Builder()
             .addInterceptor(authInterceptor)
-            .addInterceptor(loggingInterceptor)
+            .apply { debugLoggingInterceptor()?.let(::addInterceptor) }
             .connectTimeout(15, TimeUnit.SECONDS)
             .readTimeout(15, TimeUnit.SECONDS)
             .build()

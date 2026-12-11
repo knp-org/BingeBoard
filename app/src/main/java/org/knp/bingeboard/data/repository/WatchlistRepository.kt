@@ -92,7 +92,10 @@ class WatchlistRepository @Inject constructor(
                 val name = map["name"] as? String ?: "Loading..."
                 val posterUrl = map["posterUrl"] as? String
                 val backdropPath = map["backdropPath"] as? String
-                val voteAverage = (map["voteAverage"] as? Double) ?: 0.0
+                // Older versions stored TVDB popularity counts here; only a
+                // 0–10 value is a real rating.
+                val voteAverage = (map["voteAverage"] as? Double)
+                    ?.takeIf { it in 0.0..10.0 } ?: 0.0
                 val status = map["status"] as? String
                 val sortDate = map["sortDate"] as? String
                 val nextEpisodeLabel = map["nextEpisodeLabel"] as? String

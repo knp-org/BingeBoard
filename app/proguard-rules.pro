@@ -11,3 +11,7 @@
 # Retrofit
 -keepattributes Signature
 -keepattributes *Annotation*
+
+# Moshi KotlinJsonAdapterFactory reads Kotlin metadata reflectively.
+-keep class kotlin.Metadata { *; }
+-keepattributes InnerClasses,EnclosingMethod,RuntimeVisibleAnnotations,RuntimeVisibleParameterAnnotations

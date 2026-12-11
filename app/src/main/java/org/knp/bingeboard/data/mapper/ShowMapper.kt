@@ -79,7 +79,9 @@ fun TvdbSeries.toShowDetails(
         name = name,
         posterUrl = image,
         backdropUrl = image,
-        rating = score,
+        // TVDB v4 "score" is a popularity/engagement count (e.g. 260132),
+        // not a 0–10 rating, and v4 exposes no user rating, so show none.
+        rating = null,
         status = status?.name,
         premiered = firstAired,
         ended = null,

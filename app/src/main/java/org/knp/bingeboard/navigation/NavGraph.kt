@@ -3,6 +3,7 @@ package org.knp.bingeboard.navigation
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -39,8 +40,19 @@ object Destinations {
 }
 
 @Composable
-fun BingeBoardNavGraph() {
+fun BingeBoardNavGraph(
+    openShow: ShowLink? = null,
+    onShowOpened: () -> Unit = {}
+) {
     val navController = rememberNavController()
+
+    LaunchedEffect(openShow) {
+        val link = openShow ?: return@LaunchedEffect
+        navController.navigate(Destinations.detailRoute("tv", link.mediaId, link.source)) {
+            launchSingleTop = true
+        }
+        onShowOpened()
+    }
     var selectedNavIndex by rememberSaveable { mutableIntStateOf(0) }
 
     // Hide bottom nav on detail and search screens

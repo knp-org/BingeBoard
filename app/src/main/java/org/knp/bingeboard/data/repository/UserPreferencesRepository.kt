@@ -10,7 +10,9 @@ import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.onStart
 import java.io.IOException
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -22,6 +24,10 @@ enum class ThemeMode {
 }
 
 private val Context.dataStore: DataStore<Preferences> by preferencesDataStore(name = "binge_board_preferences")
+
+// The TVDB API key lives in its own store so backup rules can exclude it
+// (res/xml/data_extraction_rules.xml) while ordinary preferences still back up.
+private val Context.credentialsDataStore: DataStore<Preferences> by preferencesDataStore(name = "tvdb_credentials")
 
 @Singleton
 class UserPreferencesRepository @Inject constructor(
@@ -73,13 +79,29 @@ class UserPreferencesRepository @Inject constructor(
             preferences[PreferencesKeys.TIMEZONE] ?: "Asia/Kolkata"
         }
 
-    val tvdbApiKey: Flow<String> = context.dataStore.data
+    val tvdbApiKey: Flow<String> = context.credentialsDataStore.data
+        .onStart { migrateLegacyTvdbApiKey() }
         .catch { exception ->
             if (exception is IOException) emit(emptyPreferences()) else throw exception
         }
         .map { preferences ->
             preferences[PreferencesKeys.TVDB_API_KEY] ?: ""
         }
+
+    /** Moves a key saved by older versions out of the backed-up preferences store. */
+    private suspend fun migrateLegacyTvdbApiKey() {
+        val legacy = try {
+            context.dataStore.data.first()[PreferencesKeys.TVDB_API_KEY]
+        } catch (e: IOException) {
+            null
+        } ?: return
+        context.credentialsDataStore.edit { creds ->
+            if (creds[PreferencesKeys.TVDB_API_KEY].isNullOrEmpty()) {
+                creds[PreferencesKeys.TVDB_API_KEY] = legacy
+            }
+        }
+        context.dataStore.edit { it.remove(PreferencesKeys.TVDB_API_KEY) }
+    }
 
     val useTvdb: Flow<Boolean> = context.dataStore.data
         .catch { exception ->
@@ -114,8 +136,8 @@ class UserPreferencesRepository @Inject constructor(
     }
 
     suspend fun updateTvdbApiKey(apiKey: String) {
-        context.dataStore.edit { preferences ->
-            preferences[PreferencesKeys.TVDB_API_KEY] = apiKey
+        context.credentialsDataStore.edit { preferences ->
+            preferences[PreferencesKeys.TVDB_API_KEY] = apiKey.trim()
         }
     }
 
